@@ -110,7 +110,7 @@ header{padding:0 16px 8px}#info{margin-bottom:8px}h1{position:absolute;width:1px
 <div id="foot"><span id="scale" title="以畫面中央計算"><i></i><b></b></span><span id="pos">拖曳平移　右鍵拖曳旋轉　滾輪縮放</span><span>圖資 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 貢獻者</a>　高程 <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a></span></div>
 <div id="msg">載入地圖中…</div>
 </section></div>
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?t='+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script>
@@ -127,7 +127,7 @@ const fit=()=>{const c=document.createElement('canvas').getContext('2d'),R=docum
  o.remove();need=true};
 let D,su=null,stops,ybs,band,tab='b',who='all',veh='a',sel=null,need=true,shad=true,fly=null,pts=[],measuring=false;
 const start=async()=>{
- let r;try{r=await fetch('map.json');D=await r.json();getYb()}catch(e){$('msg').textContent='地圖資料載入失敗，請重新整理頁面。';return}
+ let r;try{r=await fetch('map.json',{cache:'no-cache'});D=await r.json();getYb()}catch(e){$('msg').textContent='地圖資料載入失敗，請重新整理頁面。';return}
  list();
  let gl;try{gl=new THREE.WebGLRenderer({antialias:true})}catch(e){$('msg').textContent='這個瀏覽器無法顯示 3D，請改用最新版 Chrome 或 Edge。左側清單仍可查詢。';return}
  build(gl);
@@ -403,7 +403,7 @@ const beat=async()=>{if(!API)return;let hit=0;try{hit=Date.now()-(+localStorage.
   if(j.ok&&Number.isInteger(j.total)){$('here').hidden=!(j.online>0);$('here').textContent=`目前線上 ${j.online} 人`;$('total').hidden=false;$('total').textContent=`今日閱覽 ${j.today.toLocaleString()} 次・累計 ${j.total.toLocaleString()} 次`}
   if(j.yb&&j.yb.s){YL=j.yb;setYb()}}catch(e){}};
 let YL=null;const setYb=()=>{if(!D||!YL)return;let n=0;for(const s of D.s2){const v=s.uid&&YL.s[s.uid.replace('TPE','')];if(!v||!v.every(Number.isFinite))continue;[s.rent,s.ret]=v;s.gen=null;n++}if(!n)return;D.yt=String(YL.t).slice(5,16).replace('-','/');live=true;if(tab==='s'&&!$('q').value){const y=$('scr').scrollTop;list();$('scr').scrollTop=y}if(sel&&sel.uid)card()};
-beat();setInterval(()=>{if(!document.hidden)beat()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+beat().then(()=>{if(API&&!beat.done)setTimeout(beat,6000)});setInterval(()=>{if(!document.hidden)beat()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
 start();fit();document.fonts?.ready.then(fit);document.fonts?.addEventListener?.('loadingdone',fit);
 }
 </script></body></html>
