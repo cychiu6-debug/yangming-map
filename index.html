@@ -295,7 +295,7 @@ const build=async gl=>{
  el3.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const h=hit(e,[ground]);if(h){const X=h.point.x/D.mpp+D.w/2,Y=h.point.z/D.mpp+D.h/2,n=256*2**18,lo=(X+D.ox)/n*360-180,la=Math.atan(Math.sinh(Math.PI*(1-2*(Y+D.oy)/n)))*180/Math.PI;$('pos').textContent=`海拔約 ${Math.round(h.point.y)} 公尺　北緯 ${la.toFixed(5)}　東經 ${lo.toFixed(5)}`}});
  packNew(new Set());ngt(1);loop();
  // 先看得到地圖，再補標線、校門、人行道、樹籬等細節
- for(const f of [mkMarks,mkMrt,mkBus,mkAed,labels,busLab,aedLab,mkMoto,mkGate,mkWalk,mkPlaza,mkSide,mkSouth,mkNorth,mkEast,mkFront,mkYard,mkLab,parks]){await nx();const o=new Set(sc.children);await f();await nx();packNew(o);if(night)dimB();for(const l of lab)if(!l.np&&l.t!=='n'){l.np=1;l.e.textContent=noP(l.e.textContent)}}
+ for(const f of [mkMarks,mkMrt,mkBus,mkAed,labels,busLab,aedLab,mkMoto,mkGate,mkWalk,mkPlaza,mkSide,mkSouth,mkNorth,mkEast,mkFront,mkYard,mkLamp,mkLab,parks]){await nx();const o=new Set(sc.children);await f();await nx();packNew(o);if(night)dimB();for(const l of lab)if(!l.np&&l.t!=='n'){l.np=1;l.e.textContent=noP(l.e.textContent)}}
  await nx();{const o=new Set(sc.children);o.delete(pzT);packNew(o,1)}await nx();mkGlow();ngt(1);shad=need=true;if(night&&nM==='auto'&&!SIM)try{if(!localStorage.getItem('ym3d-ngtip')){localStorage.setItem('ym3d-ngtip','1');toast(`現在是晚上，地圖已自動換成夜晚模式。可以在「${has('tight')?'更多':'圖層'}」改回白天。`,9000)}}catch(e){}
 };
 const ray=new THREE.Raycaster();
@@ -497,6 +497,11 @@ let pzT;const mkPlaza=()=>{pzT=new THREE.Group();pzT.visible=$('l-t').checked;sc
 // 同色零件合併成一個，畫面才不會變慢
 const bake=G=>{const K=new Map();for(const o of G.children.slice()){if(!o.isMesh||o.material.map||o.material.transparent)continue;o.updateMatrix();const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix);(K.get(o.material)||K.set(o.material,[]).get(o.material)).push(g);G.remove(o);o.geometry.dispose()}
  for(const[M,L]of K){let n=0;for(const g of L)n+=g.attributes.position.array.length;const P=new Float32Array(n),N=new Float32Array(n);let i=0;for(const g of L){P.set(g.attributes.position.array,i);N.set(g.attributes.normal.array,i);i+=g.attributes.position.array.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));const o=new THREE.Mesh(g,M);o.castShadow=o.receiveShadow=true;G.add(o)}};
+// 道路燈（高 6.5 公尺、燈臂朝向路面）與步道燈（高 4.2 公尺）：位置依路線等距配置
+const mkLamp=()=>{if(!D.lp)return;const G=new THREE.Group(),MM={},M=c=>MM[c]=MM[c]||new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()}),add=(g,c,x,y,z,r=0)=>{const o=new THREE.Mesh(g,M(c));o.position.set(x,y,z);o.rotation.y=r;G.add(o)};
+ for(const[x,q,dx,dy,k]of D.lp){const y=elev(x,q),X=wx(x),Z=wz(q);if(k===2){add(new THREE.CylinderGeometry(.06,.1,3.9,8),'#23272c',X,y+1.85,Z);add(new THREE.CylinderGeometry(.17,.13,.45,10),'#e9e4cf',X,y+4,Z);add(new THREE.CylinderGeometry(.07,.46,.2,14),'#23272c',X,y+4.3,Z);LP.push([x,q,y+4,null,9]);continue}
+  const r=-Math.atan2(dy,dx),A=1.8;add(new THREE.CylinderGeometry(.07,.12,6.7,8),'#8d979c',X,y+3.15,Z);add(new THREE.BoxGeometry(A,.09,.09),'#8d979c',X+dx*A/2,y+6.45,Z+dy*A/2,r);add(new THREE.BoxGeometry(.75,.13,.28),'#e8eae6',X+dx*A,y+6.38,Z+dy*A,r);LP.push([x+dx*A/D.mpp,q+dy*A/D.mpp,y+6.25,null,16])}
+ bake(G);sc.add(G)};
 // 大門口：小木屋（警衛亭）、柵欄機、草皮島、西側紅磚道與紅色雕塑、守仁樓前廣場與校名牆
 const mkFront=()=>{const z=D.gt;if(!z)return;const G=new THREE.Group(),MM={},M=c=>MM[c]=MM[c]||new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear(),side:2}),y0=elev(1773,1437),m=D.mpp,
  add=(g,c,x,y,q,P=G)=>{const o=new THREE.Mesh(g,typeof c==='string'?M(c):c);o.position.set(wx(x),y0+y,wz(q));o.castShadow=o.receiveShadow=true;P.add(o);return o},
@@ -1433,7 +1438,7 @@ const mkSide=()=>{const z=D.sg;if(!z)return;const G=new THREE.Group(),MM={},M=c=
  bx('#cfcdc5',1986.4,1398.8,1989.2,1401.8,0,2.6);bx('#cfcdc5',2081,1412,2083.8,1415,0,2.6);
  // 地下停車場入口與黃色防撞桿
  bx('#a5483a',1925.6,1404.6,1942.4,1421.4,3.3,4.5);bx('#d9ceb6',1925.6,1404.6,1927.2,1421.4,0,3.3);bx('#d9ceb6',1940.8,1404.6,1942.4,1421.4,0,3.3);bx('#1d2124',1927.2,1412,1940.8,1421,0,3.3);bx('#4a4d4e',1927.2,1404.6,1940.8,1412,.1,.2);
- for(const[x,q]of[[1944.6,1284],[1945.4,1312],[1946.6,1338],[1948,1372]]){add(new THREE.CylinderGeometry(.06,.09,4.8,8),'#c5c9c8',x,2.4,q);bx('#f2f2ee',x-1.4,q-.4,x+1.4,q+.4,4.75,4.9)}
+ for(const[x,q]of[[1944.6,1284],[1945.4,1312],[1946.6,1338],[1948,1372]]){LP.push([x,q,y0+4.7,y0,9]);add(new THREE.CylinderGeometry(.06,.09,4.8,8),'#c5c9c8',x,2.4,q);bx('#f2f2ee',x-1.4,q-.4,x+1.4,q+.4,4.75,4.9)}
  // 行道樹
  z.t.forEach(([x,q],i)=>{const k=i<5?1.35:.6;add(new THREE.CylinderGeometry(.14*k,.24*k,3.4*k,8),'#75654f',x,1.7*k,q,pzT);[[0,4.4,0,1.9],[.9,3.9,.5,1.4],[-.9,3.9,-.5,1.4]].forEach(([a,e,g,w],j)=>add(new THREE.IcosahedronGeometry(w*k,1),['#43773b','#4f8544','#3c6d36'][(i+j)%3],x+a*k/m,e*k,q+g*k/m,pzT))});
  sc.add(G)};
