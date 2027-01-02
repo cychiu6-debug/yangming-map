@@ -1,5 +1,5 @@
 // 陽明校區導覽：離線也能打開。有網路時一律先抓最新內容，沒有網路才用上次存的。
-const V = 'ym-423a2fe559';
+const V = 'ym-d48b2d637c';
 const CORE = ['./', 'map.json', 'manifest.json', 'icon-192.png', 'lib/three.min.js', 'lib/OrbitControls.js', 'ground.jpg?v=12', 'road.png?v=15'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ym-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
